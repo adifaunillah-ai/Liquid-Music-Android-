@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Liquid Music Android V7.5</title>
+  <title>Liquid Music Android V8.0</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b1020" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -1383,6 +1383,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+    .track-item { content-visibility: auto; contain-intrinsic-size: auto 64px; }
   </style>
 </head>
 <body>
@@ -1532,7 +1533,7 @@
             <button type="button" id="btn-mute" style="background: none; border: none; color: inherit; cursor: pointer; display: flex;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             </button>
-            <input id="vol-range" type="range" min="0" max="1" step="0.01" value="0.85" style="flex: 1;" />
+            <input id="vol-range" type="range" min="0" max="1" step="0.01" value="1" style="flex: 1;" />
             <span id="vol-pct" style="font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-sub); width: 34px; text-align: right;">85%</span>
           </div>
         </section>
@@ -2060,69 +2061,40 @@
 
             <div class="liquid-card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px;">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                <div style="font-size: 16.5px; font-weight: 800;">Liquid Music Android V7.5</div>
-                <span style="font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff;">OFFICIAL V7.5</span>
+                <div style="font-size: 16.5px; font-weight: 800;">Liquid Music Android V8.0</div>
+                <span style="font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff;">OFFICIAL V8.0</span>
               </div>
               <p style="font-size: 12px; color: var(--text-sub); line-height: 1.55;">
                 Pemutar musik Android berarsitektur Liquid Glass dengan visualizer Crystal Bars (bawah-ke-atas) dan Crystal Mirror, Mode Standby bervisualizer, pencahayaan Chameleon Ambient Glow, serta dukungan 8 bahasa global.
               </p>
             </div>
 
-            <span class="section-label" style="margin-top: 2px;">Catatan Rilis Per Versi (V7.5 — V1.0 Beta)</span>
+            <span class="section-label" style="margin-top: 2px;">Catatan Rilis Per Versi (V8.0 — V1.0 Beta)</span>
 
             <!-- SETIAP VERSI TERPISAH DALAM KARTU MASING-MASING -->
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div class="patch-item" style="border-color: rgba(var(--accent-rgb), 0.58);">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="font-size: 13px; font-weight: 800; color: var(--accent-1);">V7.5 — Smart Library & PWA Release</div>
+                  <div style="font-size: 13px; font-weight: 800; color: var(--accent-1);">V8.0</div>
                   <span style="font-size: 10px; font-weight: 800; color: var(--text-sub);">TERBARU</span>
                 </div>
                 <ul class="patch-list">
-                  <li><strong>Tag & Cover Otomatis (ID3):</strong> Judul, artis, album, dan cover dibaca langsung dari file MP3 saat lagu ditambahkan, lalu ikut tersimpan permanen.</li>
-                  <li><strong>Cari Lirik Otomatis:</strong> Satu tombol di Data & Backup untuk mencari lirik semua lagu sekaligus. Hanya versi sinkron dengan durasi paling cocok yang dipasang.</li>
-                  <li><strong>Antrian & Putar Berikutnya:</strong> Tombol ⏭ di setiap lagu untuk menambah antrian, dengan layar Antrian untuk atur urutan dan hapus.</li>
-                  <li><strong>PWA Siap Install:</strong> Manifest, service worker, dan ikon. App bisa dipasang ke layar utama, jalan fullscreen, dan tetap terbuka offline setelah dibuka sekali.</li>
-                  <li><strong>Perbaikan:</strong> Tombol tutup pada jendela Kartu Lirik dan Antrian dipastikan berfungsi.</li>
+                  <li>Fix volume: default 100% dan tersimpan, slider langsung sinkron.</li>
+                  <li>Pencarian lirik lebih akurat dan lebih banyak ketemu.</li>
+                  <li>Data & Backup pindah ke tombol sendiri di tab Pustaka.</li>
+                  <li>Lebih ringan: penyimpanan tertunda, daftar lagu lebih halus, visualizer 30 FPS.</li>
                 </ul>
               </div>
 
               <div class="patch-item">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="font-size: 13px; font-weight: 800;">V7.2 — Auto-Save Release</div>
+                  <div style="font-size: 13px; font-weight: 800;">V7.0 — V7.5</div>
                 </div>
                 <ul class="patch-list">
-                  <li><strong>Lagu Lokal Auto-Save:</strong> Lagu dari HP otomatis tersimpan di database app dengan ID tetap, tidak hilang lagi saat app ditutup. Lagu yang sama tidak akan dobel.</li>
-                  <li><strong>Lirik Tidak Yatim Lagi:</strong> Lirik, offset, favorit, dan playlist menempel ke ID tetap, jadi tetap nyambung setelah app dibuka ulang.</li>
-                  <li><strong>Backup & Restore:</strong> Ekspor semua pengaturan, lirik, favorit, dan playlist ke satu file .json, lalu impor kapan saja.</li>
-                  <li><strong>Penyimpanan Permanen:</strong> Meminta Android agar data app tidak mudah dibersihkan, plus auto-save saat app ditutup atau pindah ke background.</li>
-                  <li><strong>Kelola Data:</strong> Indikator pemakaian penyimpanan dan tombol hapus semua lagu lokal.</li>
-                </ul>
-              </div>
-
-              <div class="patch-item">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="font-size: 13px; font-weight: 800;">V7.1 — Visualizer & Lyric Card Release</div>
-                </div>
-                <ul class="patch-list">
-                  <li><strong>Kartu Lirik (Lyric Share Card):</strong> Pilih hingga 6 baris lirik favorit, jadikan gambar 4:5 bergaya liquid glass dengan cover, judul, dan artis. Tersedia 3 gaya (Aksen, Gelap, Cover), bisa disimpan sebagai PNG atau dibagikan langsung ke story/chat.</li>
-                  <li><strong>Fix Visualizer Tidak Bergerak:</strong> Lagu lokal dan offline kini tersambung ke mesin audio sehingga visualizer mengikuti musik asli (spektrum nyata).</li>
-                  <li><strong>Fix Equalizer & DSP:</strong> Equalizer, Bass, Vocal, Stereo, Reverb, dan 8D kini ikut bekerja pada lagu lokal dan offline, tidak hanya pada synth bawaan.</li>
-                  <li><strong>Visualizer Beat-Reactive untuk Streaming:</strong> Lagu online memakai animasi denyut mengikuti tempo dan kecepatan putar, aman tanpa membisukan audio akibat batasan CORS. Cache lagu ke offline agar visualizer jadi spektrum asli.</li>
-                </ul>
-              </div>
-
-              <div class="patch-item">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="font-size: 13px; font-weight: 800;">V7.0 — Smooth & Sync Release</div>
-                </div>
-                <ul class="patch-list">
-                  <li><strong>Lyric Offset (Sync Offset):</strong> Geser waktu semua lirik sekaligus (−0.5s / −0.1s / +0.1s / +0.5s) tanpa edit baris satu-satu. Tersimpan per lagu dan berlaku di tab Lirik, Immersive, dan Standby.</li>
-                  <li><strong>Tap-Sync:</strong> Ketuk baris yang sedang dinyanyikan, offset dihitung otomatis.</li>
-                  <li><strong>Fix Mode Standby:</strong> Perbaikan posisi auto-scroll lirik (baris aktif kini selalu di tengah) dan lirik tidak lagi tertinggal dari detik lagu.</li>
-                  <li><strong>Pelacakan Lirik 60FPS:</strong> Sinkronisasi memakai requestAnimationFrame dan pencarian biner, jauh lebih halus dan ringan.</li>
-                  <li><strong>Rekomendasi Versi Lirik:</strong> Hasil pencarian lirik diurutkan berdasarkan kecocokan durasi lagu, ditandai "Cocok".</li>
-                  <li><strong>Optimasi & Animasi Smooth:</strong> Transisi lebih ringan, efek tekan tombol, scroll lebih mulus, visualizer dan jam standby berhenti saat tidak dibutuhkan, serta mendukung Reduced Motion.</li>
-                  <li><strong>Font:</strong> Prioritas SF Pro di perangkat Apple, dengan Inter sebagai pengganti yang mirip di Android.</li>
+                  <li>Lyric Offset, Tap-Sync, dan Kartu Lirik.</li>
+                  <li>Visualizer dan EQ bekerja di lagu lokal.</li>
+                  <li>Lagu lokal tersimpan otomatis, plus Backup dan Restore.</li>
+                  <li>Tag dan cover otomatis (ID3), cari lirik otomatis, Antrian.</li>
                 </ul>
               </div>
 
@@ -2547,7 +2519,10 @@
         }
       }
 
-      function savePrefs() {
+      let _spT = null;
+      function savePrefs() { clearTimeout(_spT); _spT = setTimeout(savePrefsNow, 350); }
+      function savePrefsNow() {
+        clearTimeout(_spT);
         try {
           const data = {
             theme: state.theme,
@@ -2571,6 +2546,7 @@
             customLyrics: state.customLyrics,
             customTags: state.customTags,
             lyricOffset: state.lyricOffset,
+            volume: state.volume,
             eqGains: state.eqGains,
             eqModePro: state.eqModePro,
             dspBypass: state.dspBypass,
@@ -3022,7 +2998,7 @@
         totalListenSeconds: typeof saved.totalListenSeconds === 'number' ? saved.totalListenSeconds : 0,
         isPlaying: false,
         currentTime: 0,
-        volume: 0.85,
+        volume: (typeof saved.volume === 'number' ? saved.volume : 1),
         isMuted: false,
         shuffle: false,
         repeatMode: 'all',
@@ -3722,6 +3698,41 @@
         } catch (e) { return null; }
       }
 
+      function cleanName(x) {
+        return (x || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_+/g, ' ')
+          .replace(/[\(\[\{][^\)\]\}]*(official|video|audio|lyric|lirik|mv|hd|hq|kbps|remaster|live|cover|feat|ft)[^\)\]\}]*[\)\]\}]/gi, '')
+          .replace(/\b(official|music video|lyric video|lyrics|lirik|video klip|audio|hd|hq|\d{2,3}\s?kbps)\b/gi, '')
+          .replace(/^\s*\d{1,3}\s*[\.\-]\s+/, '').replace(/\s{2,}/g, ' ').trim();
+      }
+      async function findLyrics(t, m) {
+        const enc = encodeURIComponent, base = 'https://lrclib.net/api/';
+        let title = cleanName(m.title), artist = cleanName(m.artist);
+        if (/file perangkat/i.test(artist)) artist = '';
+        const dur = Math.round(t.duration || 0);
+        const j = async (u) => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+        const pick = (list, tol) => (Array.isArray(list) ? list : []).filter((x) => x.syncedLyrics)
+          .map((x) => ({ x, d: Math.abs((x.duration || 0) - dur) })).filter((o) => o.d <= tol).sort((p, q) => p.d - q.d)[0];
+        if (artist && title) {
+          const g = await j(`${base}get?artist_name=${enc(artist)}&track_name=${enc(title)}&duration=${dur}`);
+          if (g && g.syncedLyrics) return g.syncedLyrics;
+        }
+        if (!artist && title.includes(' - ')) {
+          const pr = title.split(' - ');
+          artist = pr[0].trim();
+          title = pr.slice(1).join(' - ').trim();
+        }
+        const urls = [];
+        if (artist) urls.push(`${base}search?track_name=${enc(title)}&artist_name=${enc(artist)}`);
+        urls.push(`${base}search?track_name=${enc(title)}`);
+        urls.push(`${base}search?q=${enc((artist + ' ' + title).trim())}`);
+        for (const u of urls) {
+          const list = await j(u);
+          const b = pick(list, 3) || pick(list, 8);
+          if (b) return b.x.syncedLyrics;
+        }
+        return null;
+      }
+
       let autoLyricBusy = false;
       async function autoFetchLyrics(btn) {
         if (autoLyricBusy) return;
@@ -3733,10 +3744,8 @@
           const t = todo[i], m = getTrackDisplayMeta(t);
           if (btn) btn.textContent = `Mencari lirik ${i + 1}/${todo.length}`;
           try {
-            const q = (m.artist && m.artist !== 'File Perangkat' ? m.artist + ' ' : '') + m.title;
-            const list = await (await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`)).json();
-            const best = list.filter((x) => x.syncedLyrics).map((x) => ({ x, d: Math.abs((x.duration || 0) - (t.duration || 0)) })).filter((o) => o.d <= 4).sort((a, b) => a.d - b.d)[0];
-            if (best) { state.customLyrics[t.id] = parseLrcText(best.x.syncedLyrics); ok++; }
+            const syn = await findLyrics(t, m);
+            if (syn) { state.customLyrics[t.id] = parseLrcText(syn); ok++; }
           } catch (e) {}
           await new Promise((r) => setTimeout(r, 350));
         }
@@ -3804,7 +3813,17 @@
           qb.className = 'liquid-btn';
           qb.style.cssText = 'padding: 7px 12px; font-size: 11px; font-weight: 800; align-self: flex-start; margin: 4px 0;';
           qb.addEventListener('click', () => { renderQueue(); m.classList.add('open'); });
-          strip.parentNode.insertBefore(qb, strip);
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'display: flex; gap: 8px; align-items: center;';
+          const db = document.createElement('button');
+          db.type = 'button';
+          db.className = 'liquid-btn';
+          db.style.cssText = qb.style.cssText;
+          db.textContent = 'Data & Backup';
+          db.addEventListener('click', () => { const dm = $('modal-data'); if (dm) { if (dm._usage) dm._usage(); dm.classList.add('open'); } });
+          wrap.appendChild(qb);
+          wrap.appendChild(db);
+          strip.parentNode.insertBefore(wrap, strip);
         }
         updateQueueBadge();
       }
@@ -3821,15 +3840,11 @@
 
       function initDataCard() {
         try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-        document.addEventListener('visibilitychange', () => { if (document.hidden) savePrefs(); });
-        window.addEventListener('pagehide', savePrefs);
-        const host = $('panel-settings') || document.querySelector('[id^="panel-"]:last-of-type');
-        if (!host) return;
+        document.addEventListener('visibilitychange', () => { if (document.hidden) savePrefsNow(); });
+        window.addEventListener('pagehide', savePrefsNow);
         const card = document.createElement('div');
-        card.className = 'liquid-card';
-        card.style.cssText = 'padding: 14px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px;';
+        card.style.cssText = 'display: flex; flex-direction: column; gap: 8px;';
         card.innerHTML = `
-          <div style="font-size: 14px; font-weight: 800;">Data & Backup</div>
           <div id="data-usage" style="font-size: 11px; color: var(--text-sub);">Menghitung penyimpanan...</div>
           <div style="display: flex; gap: 7px;">
             <button type="button" id="data-export" class="glass-accent-btn" style="flex: 1; padding: 9px; font-size: 12px; font-weight: 800;">Backup</button>
@@ -3838,7 +3853,15 @@
           <button type="button" id="data-autolyric" class="glass-accent-btn" style="padding: 9px; font-size: 12px; font-weight: 800;">Cari lirik otomatis (semua lagu)</button>
           <button type="button" id="data-clear" class="liquid-btn" style="padding: 9px; font-size: 12px; font-weight: 800;">Hapus semua lagu lokal</button>
           <input type="file" id="data-file" accept=".json,application/json" style="display: none;" />`;
-        host.appendChild(card);
+        const modal = document.createElement('div');
+        modal.id = 'modal-data';
+        modal.className = 'modal-backdrop';
+        const sheet = document.createElement('div');
+        sheet.className = 'modal-sheet';
+        sheet.innerHTML = '<div style="display: flex; justify-content: space-between; align-items: center;"><h3 style="font-size: 15px; font-weight: 800;">Data & Backup</h3><button type="button" data-close-modal="modal-data" class="liquid-btn" style="width: 30px; height: 30px; font-weight: 800;">✕</button></div>';
+        sheet.appendChild(card);
+        modal.appendChild(sheet);
+        document.body.appendChild(modal);
         const usage = async () => {
           try {
             const est = await navigator.storage.estimate();
@@ -3846,9 +3869,10 @@
           } catch (e) { $('data-usage').textContent = 'Info penyimpanan tidak tersedia'; }
         };
         usage();
+        modal._usage = usage;
         $('data-autolyric').addEventListener('click', (e) => autoFetchLyrics(e.currentTarget));
         $('data-export').addEventListener('click', () => {
-          savePrefs();
+          savePrefsNow();
           const raw = localStorage.getItem(STORAGE_KEY) || '{}';
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
@@ -4311,6 +4335,9 @@
           }
           updateProgressUI();
         }
+        const _fn = performance.now();
+        if (_fn - (renderVisualizerLoop._l || 0) < 32) return;
+        renderVisualizerLoop._l = _fn;
         if (state.isPlaying) {
           if (AudioEngine.analyser && (AudioEngine.activeSourceType === 'synth' || AudioEngine.graphMode)) {
             AudioEngine.analyser.getByteFrequencyData(dataArray);
@@ -4667,7 +4694,7 @@
           navigator.mediaSession.metadata = new MediaMetadata({
             title: meta.title,
             artist: meta.artist,
-            album: meta.album || 'Liquid Music V7.5',
+            album: meta.album || 'Liquid Music V8.0',
             artwork: meta.cover ? [{ src: meta.cover, sizes: '512x512', type: 'image/jpeg' }] : []
           });
           navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
@@ -5222,6 +5249,7 @@
           state.isMuted = false;
           AudioEngine.setVolume(v);
           if ($('vol-pct')) $('vol-pct').textContent = `${Math.round(v * 100)}%`;
+          savePrefs();
         });
         $('btn-mute')?.addEventListener('click', () => {
           state.isMuted = !state.isMuted;
@@ -5968,6 +5996,8 @@
          13. BOOTSTRAP APPLICATION ON LOAD
          ======================================================================= */
       async function bootstrap() {
+        if ($('vol-range')) $('vol-range').value = state.volume;
+        if ($('vol-pct')) $('vol-pct').textContent = state.isMuted ? 'MUTE' : `${Math.round(state.volume * 100)}%`;
         initLyricOffsetUI();
         initShareCard();
         initDataCard();
