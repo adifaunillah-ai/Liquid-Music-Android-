@@ -1,4 +1,4 @@
-const CACHE = 'liquid-music-v80';
+const CACHE = 'liquid-music-v83';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const LIVE = /lrclib|saavn|audius|jamendo|itunes|apple\.com/i;
 self.addEventListener('install', (e) => {

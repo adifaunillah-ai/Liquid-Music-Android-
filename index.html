@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Liquid Music Android V8.0</title>
+  <title>Liquid Music Android V8.3</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b1020" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -2061,22 +2061,34 @@
 
             <div class="liquid-card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px;">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                <div style="font-size: 16.5px; font-weight: 800;">Liquid Music Android V8.0</div>
-                <span style="font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff;">OFFICIAL V8.0</span>
+                <div style="font-size: 16.5px; font-weight: 800;">Liquid Music Android V8.3</div>
+                <span style="font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #fff;">OFFICIAL V8.3</span>
               </div>
               <p style="font-size: 12px; color: var(--text-sub); line-height: 1.55;">
                 Pemutar musik Android berarsitektur Liquid Glass dengan visualizer Crystal Bars (bawah-ke-atas) dan Crystal Mirror, Mode Standby bervisualizer, pencahayaan Chameleon Ambient Glow, serta dukungan 8 bahasa global.
               </p>
             </div>
 
-            <span class="section-label" style="margin-top: 2px;">Catatan Rilis Per Versi (V8.0 — V1.0 Beta)</span>
+            <span class="section-label" style="margin-top: 2px;">Catatan Rilis Per Versi (V8.3 — V1.0 Beta)</span>
 
             <!-- SETIAP VERSI TERPISAH DALAM KARTU MASING-MASING -->
             <div style="display: flex; flex-direction: column; gap: 8px;">
               <div class="patch-item" style="border-color: rgba(var(--accent-rgb), 0.58);">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="font-size: 13px; font-weight: 800; color: var(--accent-1);">V8.0</div>
+                  <div style="font-size: 13px; font-weight: 800; color: var(--accent-1);">V8.3</div>
                   <span style="font-size: 10px; font-weight: 800; color: var(--text-sub);">TERBARU</span>
+                </div>
+                <ul class="patch-list">
+                  <li>Fix volume: suara tidak lagi hilang sampai slider digeser (bug Crossfade).</li>
+                  <li>Menu ⋯ per lagu: edit info dan sampul, hapus lagu.</li>
+                  <li>Pustaka: cari, urutkan, dan pilih banyak lagu sekaligus.</li>
+                  <li>Lirik dicari otomatis saat lagu baru ditambahkan.</li>
+                </ul>
+              </div>
+
+              <div class="patch-item">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div style="font-size: 13px; font-weight: 800;">V8.0</div>
                 </div>
                 <ul class="patch-list">
                   <li>Fix volume: default 100% dan tersimpan, slider langsung sinkron.</li>
@@ -2547,6 +2559,7 @@
             customTags: state.customTags,
             lyricOffset: state.lyricOffset,
             volume: state.volume,
+            volMig: 2,
             eqGains: state.eqGains,
             eqModePro: state.eqModePro,
             dspBypass: state.dspBypass,
@@ -2614,6 +2627,17 @@
             } catch (e) {
               resolve(false);
             }
+          });
+        },
+        async remove(id) {
+          if (!this.db) return;
+          return new Promise((res) => {
+            try {
+              const tx = this.db.transaction('tracks', 'readwrite');
+              tx.objectStore('tracks').delete(id);
+              tx.oncomplete = () => res();
+              tx.onerror = () => res();
+            } catch (e) { res(); }
           });
         },
         async clearLocal() {
@@ -2998,7 +3022,7 @@
         totalListenSeconds: typeof saved.totalListenSeconds === 'number' ? saved.totalListenSeconds : 0,
         isPlaying: false,
         currentTime: 0,
-        volume: (typeof saved.volume === 'number' ? saved.volume : 1),
+        volume: (saved.volMig === 2 && typeof saved.volume === 'number' ? saved.volume : 1),
         isMuted: false,
         shuffle: false,
         repeatMode: 'all',
@@ -3024,6 +3048,11 @@
         lyricOffset: saved.lyricOffset || {},
         tapSync: false,
         queue: [],
+        libQ: '',
+        libSort: 0,
+        selMode: false,
+        sel: new Set(),
+        _vis: [],
         eqPreset: 'Flat',
         eqGains: Array.isArray(saved.eqGains) && saved.eqGains.length === 8 ? saved.eqGains : [0, 0, 0, 0, 0, 0, 0, 0],
         eqModePro: Boolean(saved.eqModePro),
@@ -3331,7 +3360,11 @@
           }
 
           if (state.crossfadeSec > 0 && !resumeFromCurrent) {
-            this.setVolume(0.02);
+            if (this.masterGain && this.ctx) {
+              this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+              this.masterGain.gain.setValueAtTime(0.02, this.ctx.currentTime);
+            }
+            if (!this.graphMode) this.htmlAudio.volume = 0.02;
             setTimeout(() => this.fadeVolume(state.volume, Math.min(2.2, state.crossfadeSec * 0.55)), 40);
           } else {
             this.fadeVolume(state.volume, 0.14);
@@ -3829,6 +3862,126 @@
       }
       function registerSW() {
         if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+
+      let _alChain = Promise.resolve();
+      function autoLyricOne(t) {
+        _alChain = _alChain.then(async () => {
+          try {
+            if (state.customLyrics[t.id] && state.customLyrics[t.id].length) return;
+            const m = getTrackDisplayMeta(t);
+            const syn = await findLyrics(t, m);
+            if (syn) {
+              state.customLyrics[t.id] = parseLrcText(syn);
+              savePrefs();
+              showToast('Lirik ditemukan: ' + m.title);
+              const cur = state.tracks[state.currentIndex];
+              if (cur && cur.id === t.id) renderAllLyricsContainers();
+            }
+          } catch (e) {}
+          await new Promise((r) => setTimeout(r, 400));
+        });
+      }
+
+      async function deleteTracks(ids) {
+        const curId = state.tracks[state.currentIndex] && state.tracks[state.currentIndex].id;
+        const del = state.tracks.filter((t) => ids.includes(t.id) && t.sourceType !== 'synth');
+        if (!del.length) { showToast('Lagu bawaan tidak bisa dihapus'); return; }
+        const delIds = del.map((t) => t.id);
+        const playingDeleted = delIds.includes(curId);
+        if (playingDeleted) { try { AudioEngine.stopAll(); } catch (e) {} }
+        for (const t of del) {
+          if (t.sourceType === 'local' || t.sourceType === 'offline') await OfflineDB.remove(t.id);
+          if (t.url && t.url.startsWith('blob:')) { try { URL.revokeObjectURL(t.url); } catch (e) {} }
+        }
+        state.tracks = state.tracks.filter((t) => !delIds.includes(t.id));
+        state.favorites = state.favorites.filter((id) => !delIds.includes(id));
+        state.customPlaylists.forEach((p) => { p.trackIds = p.trackIds.filter((id) => !delIds.includes(id)); });
+        state.queue = state.queue.filter((id) => !delIds.includes(id));
+        delIds.forEach((id) => { delete state.customLyrics[id]; delete state.customTags[id]; delete state.lyricOffset[id]; });
+        if (playingDeleted) { state.currentIndex = 0; selectTrack(0, false); }
+        else state.currentIndex = Math.max(0, state.tracks.findIndex((t) => t.id === curId));
+        savePrefs();
+        renderLibrary();
+        updateQueueBadge();
+        showToast(`${del.length} lagu dihapus`);
+      }
+
+      function updateSelBar() {
+        const b = $('sel-del');
+        if (b) b.textContent = `Hapus (${state.sel.size})`;
+      }
+
+      function openTrackMenu(id) {
+        const t = state.tracks.find((x) => x.id === id);
+        const m = $('modal-track-menu');
+        if (!t || !m) return;
+        m._id = id;
+        $('tm-title').textContent = getTrackDisplayMeta(t).title;
+        $('tm-del').textContent = 'Hapus dari Pustaka';
+        m._armed = false;
+        m.classList.add('open');
+      }
+
+      function initLibTools() {
+        const strip = $('folder-strip');
+        if (!strip || !strip.parentNode) return;
+        const bar = document.createElement('div');
+        bar.style.cssText = 'display: flex; flex-direction: column; gap: 6px; margin: 4px 0;';
+        const bs = 'padding: 7px 10px; font-size: 11px; font-weight: 800; white-space: nowrap;';
+        bar.innerHTML = `<div style="display: flex; gap: 6px; align-items: center;"><input id="lib-q" type="text" class="text-input" placeholder="Cari di pustaka..." style="flex: 1; min-width: 0; padding: 8px 12px; font-size: 12px;" /><button type="button" id="lib-sort" class="liquid-btn" style="${bs}">Urutan</button><button type="button" id="lib-sel" class="liquid-btn" style="${bs}">Pilih</button></div><div id="lib-sel-bar" style="display: none; gap: 6px; flex-wrap: wrap;"><button type="button" id="sel-del" class="liquid-btn" style="${bs}">Hapus (0)</button><button type="button" id="sel-q" class="liquid-btn" style="${bs}">Antrian</button><button type="button" id="sel-all" class="liquid-btn" style="${bs}">Pilih semua</button></div>`;
+        strip.parentNode.insertBefore(bar, strip);
+        const labels = ['Urutan', 'Judul A-Z', 'Artis A-Z', 'Terpendek', 'Terpanjang'];
+        let tq = null;
+        $('lib-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { state.libQ = e.target.value; renderLibrary(); }, 150); });
+        $('lib-sort').addEventListener('click', (e) => { state.libSort = (state.libSort + 1) % labels.length; e.currentTarget.textContent = labels[state.libSort]; renderLibrary(); });
+        $('lib-sel').addEventListener('click', (e) => {
+          state.selMode = !state.selMode;
+          state.sel.clear();
+          e.currentTarget.textContent = state.selMode ? 'Batal' : 'Pilih';
+          $('lib-sel-bar').style.display = state.selMode ? 'flex' : 'none';
+          updateSelBar();
+          renderLibrary();
+        });
+        $('sel-all').addEventListener('click', () => { state._vis.forEach((id) => state.sel.add(id)); updateSelBar(); renderLibrary(); });
+        $('sel-q').addEventListener('click', () => { [...state.sel].forEach((id) => queueAdd(id)); });
+        let armed = false;
+        $('sel-del').addEventListener('click', async (e) => {
+          const btn = e.currentTarget;
+          if (!state.sel.size) { showToast('Belum ada lagu dipilih'); return; }
+          if (!armed) {
+            armed = true;
+            btn.textContent = 'Yakin? Ketuk lagi';
+            setTimeout(() => { armed = false; updateSelBar(); }, 3500);
+            return;
+          }
+          armed = false;
+          await deleteTracks([...state.sel]);
+          state.sel.clear();
+          state.selMode = false;
+          $('lib-sel').textContent = 'Pilih';
+          $('lib-sel-bar').style.display = 'none';
+          renderLibrary();
+        });
+        const m = document.createElement('div');
+        m.id = 'modal-track-menu';
+        m.className = 'modal-backdrop';
+        m.innerHTML = '<div class="modal-sheet"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;"><h3 id="tm-title" style="font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></h3><button type="button" data-close-modal="modal-track-menu" class="liquid-btn" style="width: 30px; height: 30px; font-weight: 800;">✕</button></div><button type="button" id="tm-edit" class="glass-accent-btn" style="padding: 10px; font-size: 12px; font-weight: 800;">Edit Info & Sampul</button><button type="button" id="tm-del" class="liquid-btn" style="padding: 10px; font-size: 12px; font-weight: 800;">Hapus dari Pustaka</button></div>';
+        document.body.appendChild(m);
+        $('tm-edit').addEventListener('click', () => {
+          const t = state.tracks.find((x) => x.id === m._id);
+          m.classList.remove('open');
+          if (t && window.openTagEditor) window.openTagEditor(t);
+        });
+        $('tm-del').addEventListener('click', async (e) => {
+          if (!m._armed) {
+            m._armed = true;
+            e.currentTarget.textContent = 'Yakin? Ketuk lagi untuk hapus';
+            return;
+          }
+          m.classList.remove('open');
+          await deleteTracks([m._id]);
+        });
       }
 
       function localId(f) {
@@ -4694,7 +4847,7 @@
           navigator.mediaSession.metadata = new MediaMetadata({
             title: meta.title,
             artist: meta.artist,
-            album: meta.album || 'Liquid Music V8.0',
+            album: meta.album || 'Liquid Music V8.3',
             artwork: meta.cover ? [{ src: meta.cover, sizes: '512x512', type: 'image/jpeg' }] : []
           });
           navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
@@ -4803,6 +4956,25 @@
           filtered = filtered.filter(({ track }) => track.sourceType === 'local');
         }
 
+        const lq = (state.libQ || '').trim().toLowerCase();
+        if (lq) {
+          filtered = filtered.filter(({ track }) => {
+            const m = getTrackDisplayMeta(track);
+            return `${m.title} ${m.artist} ${m.album || ''}`.toLowerCase().includes(lq);
+          });
+        }
+        if (state.libSort) {
+          const so = state.libSort;
+          filtered.sort((a, b) => {
+            const ma = getTrackDisplayMeta(a.track), mb = getTrackDisplayMeta(b.track);
+            if (so === 1) return ma.title.localeCompare(mb.title);
+            if (so === 2) return ma.artist.localeCompare(mb.artist) || ma.title.localeCompare(mb.title);
+            if (so === 3) return (a.track.duration || 0) - (b.track.duration || 0);
+            return (b.track.duration || 0) - (a.track.duration || 0);
+          });
+        }
+        state._vis = filtered.map((f) => f.track.id);
+
         if (!filtered.length) {
           list.innerHTML = `<div class="liquid-card" style="padding: 24px; text-align: center; font-size: 12px; color: var(--text-sub);">Belum ada lagu di bagian ini. Tambahkan dari tombol <b>+ Lagu</b> atau pencarian global.</div>`;
           return;
@@ -4824,15 +4996,24 @@
             </div>
             <button type="button" class="liquid-btn btn-row-q" style="width: 30px; height: 30px;" title="Putar Berikutnya">⏭</button>
             <button type="button" class="liquid-btn btn-row-pl" style="width: 30px; height: 30px;" title="Tambah ke Playlist">+</button>
+            <button type="button" class="liquid-btn btn-row-more" style="width: 30px; height: 30px;" title="Menu lagu">⋯</button>
           `;
+          if (state.selMode && state.sel.has(track.id)) row.style.outline = '2px solid var(--accent-1)';
 
           row.querySelector('.btn-row-q').addEventListener('click', (e) => { e.stopPropagation(); queueAdd(track.id); });
+          row.querySelector('.btn-row-more').addEventListener('click', (e) => { e.stopPropagation(); openTrackMenu(track.id); });
           row.querySelector('.btn-row-pl').addEventListener('click', (e) => {
             e.stopPropagation();
             openPlaylistModalForTrack(track.id);
           });
 
           row.addEventListener('click', () => {
+            if (state.selMode) {
+              if (state.sel.has(track.id)) state.sel.delete(track.id); else state.sel.add(track.id);
+              row.style.outline = state.sel.has(track.id) ? '2px solid var(--accent-1)' : '';
+              updateSelBar();
+              return;
+            }
             selectTrack(idx, true);
             switchTab('panel-player', 0);
           });
@@ -5332,10 +5513,12 @@
             const persist = () => OfflineDB.put({ id, kind: 'local', title: newTrack.title, artist: newTrack.artist, album: newTrack.album, duration: newTrack.duration, blob: file, coverBlob, colors: newTrack.colors });
             const probe = new Audio();
             probe.preload = 'metadata';
-            probe.onloadedmetadata = () => { if (isFinite(probe.duration)) newTrack.duration = Math.round(probe.duration); persist(); };
-            probe.onerror = () => persist();
+            const metaP = new Promise((res) => {
+              probe.onloadedmetadata = () => { if (isFinite(probe.duration)) newTrack.duration = Math.round(probe.duration); persist(); res(); };
+              probe.onerror = () => { persist(); res(); };
+            });
             probe.src = url;
-            readId3(file).then((tg) => {
+            const tagP = readId3(file).then((tg) => {
               if (!tg) return;
               if (tg.title) newTrack.title = tg.title;
               if (tg.artist) newTrack.artist = tg.artist;
@@ -5343,6 +5526,7 @@
               if (tg.cover) { coverBlob = tg.cover; newTrack.cover = URL.createObjectURL(tg.cover); }
               persist(); renderLibrary(); updateNowPlayingUI();
             });
+            Promise.all([metaP, tagP]).then(() => autoLyricOne(newTrack));
           });
           if (added) selectTrack(0, true);
           showToast(added ? `${added} lagu lokal disimpan` : 'Lagu sudah ada di pustaka');
@@ -5557,9 +5741,9 @@
 
         // Tag & Cover Editor
         let pendingTagCover = '';
-        $('btn-edit-tag-now')?.addEventListener('click', () => {
-          const track = state.tracks[state.currentIndex];
+        const openTagEditor = (track) => {
           if (!track) return;
+          window._tagTid = track.id;
           const meta = getTrackDisplayMeta(track);
           pendingTagCover = meta.cover;
           if ($('input-tag-title')) $('input-tag-title').value = meta.title;
@@ -5576,7 +5760,9 @@
             }
           }
           $('modal-tag-editor')?.classList.add('open');
-        });
+        };
+        $('btn-edit-tag-now')?.addEventListener('click', () => openTagEditor(state.tracks[state.currentIndex]));
+        window.openTagEditor = openTagEditor;
 
         $('tag-cover-file-input')?.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
@@ -5614,7 +5800,7 @@
         });
 
         $('btn-save-tag')?.addEventListener('click', () => {
-          const track = state.tracks[state.currentIndex];
+          const track = state.tracks.find((t) => t.id === window._tagTid) || state.tracks[state.currentIndex];
           if (!track) return;
           state.customTags[track.id] = {
             title: ($('input-tag-title')?.value || '').trim() || track.title,
@@ -6002,6 +6188,7 @@
         initShareCard();
         initDataCard();
         initQueueUI();
+        initLibTools();
         registerSW();
         document.documentElement.dataset.theme = state.theme;
         if (state.accent === 'custom') applyCustomAccentHex(state.customAccentHex);
